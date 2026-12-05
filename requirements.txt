@@ -1,0 +1,6 @@
+sagemaker>=2.200,<3
+boto3
+pytest
+flake8
+pandas
+scikit-learn==1.2.1
