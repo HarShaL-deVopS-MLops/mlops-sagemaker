@@ -18,12 +18,6 @@ jobs:
           python-version: "3.10"
       - run: pip install "sagemaker>=2.200,<3" boto3
 
-      - name: Show OIDC subject (debug)
-        run: |
-          TOKEN=$(curl -s -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | python3 -c "import sys,json; print(json.load(sys.stdin)['value'])")
-          echo "$TOKEN" | python3 -c "import sys,base64,json; p=sys.stdin.read().split('.')[1]; p+='='*(-len(p)%4); print('SUB =', json.loads(base64.urlsafe_b64decode(p))['sub'])"
-
       - uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: arn:aws:iam::034115073606:role/GitHubActionsMLOpsRole
@@ -31,7 +25,8 @@ jobs:
 
       - name: Upsert and run pipeline
         env:
-          SAGEMAKER_ROLE_ARN: ${{ secrets.SAGEMAKER_ROLE_ARN }}
-          S3_BUCKET: ${{ secrets.S3_BUCKET }}
+          SAGEMAKER_ROLE_ARN: arn:aws:iam::034115073606:role/SageMakerExecutionRole
+          S3_BUCKET: sagemaker-mlops-experiment-pipeline
           AWS_REGION: ap-south-1
+          SAGEMAKER_SUPPRESS_V2_WARNING: "1"
         run: python pipeline/run_pipeline.py
